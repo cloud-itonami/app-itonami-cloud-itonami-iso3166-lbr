@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-iso3166-lbr
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.liberiamarketentrycompliance.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-iso3166-lbr")
+  (:iri-base "https://itonami.cloud/ns/liberia-market-entry-compliance#")
+
+  (class :liberia-market-entry-compliance/ProcurementRegulation
+    (:extends [:kotoba/Resource])
+    (:implements [:liberia-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :liberia-market-entry-compliance/entityId)
+    (:required [:liberia-market-entry-compliance/entityId :liberia-market-entry-compliance/actTitle :liberia-market-entry-compliance/generationYear :liberia-market-entry-compliance/approvedDate :liberia-market-entry-compliance/isActive])
+    (:invariant "Exactly one regulation generation with isActive=true may exist per jurisdiction at any point in time.")
+    (:meaning "governing-legal-instrument"))
+
+  (class :liberia-market-entry-compliance/BusinessRegistration
+    (:extends [:kotoba/Resource])
+    (:implements [:liberia-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :liberia-market-entry-compliance/entityId)
+    (:required [:liberia-market-entry-compliance/entityId :liberia-market-entry-compliance/registrationNumber :liberia-market-entry-compliance/entityName :liberia-market-entry-compliance/tinNumber :liberia-market-entry-compliance/registrationDate :liberia-market-entry-compliance/isActive])
+    (:invariant "A registration must have a non-empty tinNumber before any MarketEntryPhase can be marked completed.")
+    (:meaning "registered-market-actor"))
+
+  (class :liberia-market-entry-compliance/InvestmentSector
+    (:extends [:kotoba/Resource])
+    (:implements [:liberia-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :liberia-market-entry-compliance/entityId)
+    (:required [:liberia-market-entry-compliance/entityId :liberia-market-entry-compliance/sectorName :liberia-market-entry-compliance/restrictionLevel :liberia-market-entry-compliance/minCapitalThreshold :liberia-market-entry-compliance/maxForeignOwnershipPct])
+    (:invariant "maxForeignOwnershipPct must be in the range [0.0, 100.0] and minCapitalThreshold must be non-negative.")
+    (:meaning "ownership-restriction-gate"))
+
+  (class :liberia-market-entry-compliance/MarketEntryPhase
+    (:extends [:kotoba/Resource])
+    (:implements [:liberia-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :liberia-market-entry-compliance/entityId)
+    (:required [:liberia-market-entry-compliance/entityId :liberia-market-entry-compliance/phaseName :liberia-market-entry-compliance/sequenceOrder :liberia-market-entry-compliance/isCompleted :liberia-market-entry-compliance/completedAt])
+    (:invariant "Phases must be completed in ascending sequenceOrder; a phase cannot be completed before its predecessor.")
+    (:meaning "compliance-workflow-step"))
+
+  (class :liberia-market-entry-compliance/ComplianceGovernor
+    (:extends [:kotoba/Resource])
+    (:implements [:liberia-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :liberia-market-entry-compliance/entityId)
+    (:required [:liberia-market-entry-compliance/entityId :liberia-market-entry-compliance/governorName :liberia-market-entry-compliance/iso3166Code :liberia-market-entry-compliance/lastEvaluatedAt :liberia-market-entry-compliance/isEnforcing])
+    (:invariant "A governor with iso3166Code='LBR' must be linked to at least one active ProcurementRegulation.")
+    (:meaning "enforcement-orchestrator"))
+
+  (class :liberia-market-entry-compliance/ProcurementOperation
+    (:extends [:kotoba/Resource])
+    (:implements [:liberia-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :liberia-market-entry-compliance/entityId)
+    (:required [:liberia-market-entry-compliance/entityId :liberia-market-entry-compliance/operationName :liberia-market-entry-compliance/contractValue :liberia-market-entry-compliance/status :liberia-market-entry-compliance/initiatedAt])
+    (:invariant "An operation with status='awarded' must be linked to a ProcurementRegulation with isActive=true.")
+    (:meaning "regulated-procurement-event"))
+
+  (relation :liberia-market-entry-compliance/regulatesProcurement
+    (:from :liberia-market-entry-compliance/ProcurementRegulation)
+    (:to :liberia-market-entry-compliance/ProcurementOperation)
+    (:foreign-key :liberia-market-entry-compliance/entityId))
+
+  (relation :liberia-market-entry-compliance/governsMarketEntry
+    (:from :liberia-market-entry-compliance/ComplianceGovernor)
+    (:to :liberia-market-entry-compliance/MarketEntryPhase)
+    (:foreign-key :liberia-market-entry-compliance/entityId))
+
+  (relation :liberia-market-entry-compliance/restrictsSector
+    (:from :liberia-market-entry-compliance/InvestmentSector)
+    (:to :liberia-market-entry-compliance/BusinessRegistration)
+    (:foreign-key :liberia-market-entry-compliance/entityId))
+
+  (relation :liberia-market-entry-compliance/phasesForRegistration
+    (:from :liberia-market-entry-compliance/MarketEntryPhase)
+    (:to :liberia-market-entry-compliance/BusinessRegistration)
+    (:foreign-key :liberia-market-entry-compliance/entityId))
+
+  (relation :liberia-market-entry-compliance/operatesUnderRegulation
+    (:from :liberia-market-entry-compliance/ProcurementOperation)
+    (:to :liberia-market-entry-compliance/ProcurementRegulation)
+    (:foreign-key :liberia-market-entry-compliance/entityId))
+
+  (action :liberia-market-entry-compliance/register-business-entity
+    (:target :liberia-market-entry-compliance/BusinessRegistration)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create a new business registration record with LBR and LRA TIN details."))
+
+  (action :liberia-market-entry-compliance/activate-procurement-regulation
+    (:target :liberia-market-entry-compliance/ProcurementRegulation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark a regulation generation as the currently in-force version."))
+
+  (action :liberia-market-entry-compliance/complete-market-entry-phase
+    (:target :liberia-market-entry-compliance/MarketEntryPhase)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark a compliance phase as completed and record the completion timestamp."))
+
+  (action :liberia-market-entry-compliance/enforce-investment-gate
+    (:target :liberia-market-entry-compliance/InvestmentSector)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Evaluate and enforce foreign-ownership capital thresholds for a sector."))
+
+  (action :liberia-market-entry-compliance/initiate-procurement-operation
+    (:target :liberia-market-entry-compliance/ProcurementOperation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create and initiate a new procurement or concessions operation."))
+
+)
