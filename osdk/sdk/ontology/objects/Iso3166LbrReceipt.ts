@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ProcurementRegulation } from './ProcurementRegulation.js';
+import type { Iso3166LbrSchemeEntry } from './Iso3166LbrSchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,32 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace ProcurementOperation {
+export namespace Iso3166LbrReceipt {
   export type PropertyKeys =
-    | 'contractValue'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'initiatedAt'
-    | 'operationName'
-    | 'status'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly operatingRegulations: ProcurementRegulation.ObjectSet;
-    readonly regulatingRegulation: $SingleLinkAccessor<ProcurementRegulation>;
+    readonly schemeEntry: $SingleLinkAccessor<Iso3166LbrSchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ContractValue'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly contractValue: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -56,12 +58,6 @@ export namespace ProcurementOperation {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -74,21 +70,39 @@ export namespace ProcurementOperation {
     /**
      *   property status: active
      *
-     *   display name: 'InitiatedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly initiatedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OperationName'
+     *   display name: 'ReceiptId'
      */
-    readonly operationName: $PropType['string'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'Status'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly status: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RootCid'
+     */
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -101,38 +115,44 @@ export namespace ProcurementOperation {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<ProcurementOperation, ProcurementOperation.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Iso3166LbrReceipt, Iso3166LbrReceipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ProcurementOperation.Props = keyof ProcurementOperation.Props,
-  > = $Osdk.Instance<ProcurementOperation, OPTIONS, K>;
+    K extends keyof Iso3166LbrReceipt.Props = keyof Iso3166LbrReceipt.Props,
+  > = $Osdk.Instance<Iso3166LbrReceipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ProcurementOperation.Props = keyof ProcurementOperation.Props,
+    K extends keyof Iso3166LbrReceipt.Props = keyof Iso3166LbrReceipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface ProcurementOperation extends $ObjectTypeDefinition {
+export interface Iso3166LbrReceipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'ProcurementOperation';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Iso3166LbrReceipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: ProcurementOperation.ObjectSet;
-    props: ProcurementOperation.Props;
-    linksType: ProcurementOperation.Links;
-    strictProps: ProcurementOperation.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'ProcurementOperation';
-    description: 'A specific procurement or concessions operation governed by PPCC regulations.';
-    displayName: 'Procurement Operation';
+    objectSet: Iso3166LbrReceipt.ObjectSet;
+    props: Iso3166LbrReceipt.Props;
+    linksType: Iso3166LbrReceipt.Links;
+    strictProps: Iso3166LbrReceipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Iso3166LbrReceipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISO3166-LBR.';
+    displayName: 'ISO3166-LBR Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -140,25 +160,24 @@ export interface ProcurementOperation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      operatingRegulations: $ObjectMetadata.Link<ProcurementRegulation, true>;
-      regulatingRegulation: $ObjectMetadata.Link<ProcurementRegulation, false>;
+      schemeEntry: $ObjectMetadata.Link<Iso3166LbrSchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ContractValue'
+       *   display name: 'CanonicalTargetId'
        */
-      contractValue: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -174,12 +193,6 @@ export interface ProcurementOperation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -192,21 +205,39 @@ export interface ProcurementOperation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'InitiatedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      initiatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OperationName'
+       *   display name: 'ReceiptId'
        */
-      operationName: $PropertyDef<'string', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Status'
+       *   display name: 'RepositoryAnchorId'
        */
-      status: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RootCid'
+       */
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -219,22 +250,28 @@ export interface ProcurementOperation extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.ProcurementOperation';
+    rid: 'ri.Iso3166LbrReceipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const ProcurementOperation = {
+export const Iso3166LbrReceipt = {
   type: 'object',
-  apiName: 'ProcurementOperation',
+  apiName: 'Iso3166LbrReceipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.ProcurementOperation',
+    rid: 'ri.Iso3166LbrReceipt',
   },
-} satisfies ProcurementOperation & { internalDoNotUseMetadata: { rid: string } } as ProcurementOperation;
+} satisfies Iso3166LbrReceipt & { internalDoNotUseMetadata: { rid: string } } as Iso3166LbrReceipt;
